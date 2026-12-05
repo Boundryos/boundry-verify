@@ -88,7 +88,7 @@ def envelope_canonical_form(
 
     `is_genesis` is REQUIRED and must be supplied by the caller.
 
-     RULED by `ERR-P3-001`, adopting this implementation's
+     RULED by the specification, adopting this implementation's
     resolution verbatim: **an implementation MUST NOT infer genesis from the
     envelope form alone. Genesis is an input to canonicalisation, supplied by
     the caller from the sequence's own state, and an implementation that cannot
@@ -110,7 +110,7 @@ def envelope_canonical_form(
     if isinstance(position, bool) or not isinstance(position, int):
         raise CanonicalEnvelopeFormError("CEF-001", "position must be an integer")
     if position < 0:
-        # RULED by `ERR-P3-002`: `position` is ZERO-BASED; the
+        # RULED by the specification: `position` is ZERO-BASED; the
         # first envelope in a request's sequence has position 0. Two
         # implementations disagreeing here produce different leaf bytes for the
         # same record, which is exactly what a canonical form exists to prevent.

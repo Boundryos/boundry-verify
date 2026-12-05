@@ -5,7 +5,7 @@ The specification states the procedure: resolve the era key
 the leaf → verify inclusion → verify the receipt.
 
 **T-2 verified inclusion BEFORE the checkpoint signature.** That is not merely
-out of order: `ERR-P3-008`'s `ALTERED` is defined as *"a valid attestation
+out of order: the specification's `ALTERED` is defined as *"a valid attestation
 exists and the content no longer matches it"*, and whether a valid attestation
 exists is exactly what the checkpoint-signature rung decides. Checking
 inclusion first makes `ALTERED` undeterminable, so the record could only ever be
@@ -64,7 +64,7 @@ def verify_record(
 ) -> Report:
     """Run the ladder. Returns a Report of Verdicts — never a boolean.
 
-    ⚠ AND NEVER AN EXCEPTION (`ERR-P4-002`, DRAFT). Every path out of this
+    ⚠ AND NEVER AN EXCEPTION (the specification, DRAFT). Every path out of this
     function returns a Report. An unhandled exception returns nothing, and a
     caller wrapping this in `try` would read a crash as a refusal -- so an
     instrument that broke and a record that failed would become the same fact.
@@ -280,7 +280,7 @@ def _verify_record(
             construction["leaf_hash"](cef), leaf_index, stmt.ledger_ordinal,
             list(audit_path), bytes.fromhex(stmt.head_hash))
     except MerkleError as exc:
-        # ERR-P3-008: a VALID attestation exists (the checkpoint signature verified
+        # the specification: a VALID attestation exists (the checkpoint signature verified
         # at the rung above) and this content is not under it -> ALTERED. Without
         # §8's ordering this could only have been reported as REFUTED.
         outcome = ALTERED if checkpoint_attested else REFUTED

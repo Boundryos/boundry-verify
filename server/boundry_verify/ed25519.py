@@ -117,7 +117,7 @@ def verify(public_key: bytes, message: bytes, signature: bytes) -> bool:
       2. S is not in the range [0, L)             -> reject  (malleability)
       3. [S]B != R + [k]A                         -> reject
 
-     RULED by `ERR-P3-006`: the required variant is **RFC 8032
+     RULED by the specification: the required variant is **RFC 8032
     §5.1.7 verification, cofactorless equation, with no additional canonicality
     checks beyond those §5.1.7 states**, and a cofactored variant MUST NOT be
     substituted. That is exactly what is implemented here — the three conditions

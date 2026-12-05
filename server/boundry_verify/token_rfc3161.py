@@ -1,6 +1,6 @@
 """The `rfc3161` token checker — STOP-B.
 
-**Built from RFC 3161, RFC 5652 and RFC 8419 alone. `substrate/witness/` has not
+**Built from RFC 3161, RFC 5652 and RFC 8419 alone. The kernel's witness code has not
 been opened.** *If the kernel's client and this checker disagree, that
 disagreement is the finding the separation exists to produce.*
 
@@ -19,7 +19,7 @@ as an honest absence.***
 
 ## What it establishes, and it is narrower than "the token is good"
 
-1. **The `messageImprint` equals `ERR-P3-004`'s digest** — the value passed in,
+1. **The `messageImprint` equals the specification's digest** — the value passed in,
    **recomputed by the caller from the checkpoint statement**, never read from
    the token's own account of itself.
 2. **The signature verifies under the ANCHORED key** — `BV-010`. The anchored
@@ -485,11 +485,11 @@ REFUSAL_CITATIONS = {
         "meant is our limit and nothing is asserted about the token"),
     "tst-provisioned-bound-exceeded": BuildLimit(
         "the parse reached one of the operator's provisioned der.Limits and "
-        "stopped. F-21, ruled at R-50 section 2: a bound WE chose being hit is "
+        "stopped. A bound WE chose being hit is "
         "not the token being wrong"),
     # --- ⚠ NO HONEST CITATION EXISTS. REPORTED, NOT PAPERED OVER. --------
     "tst-duplicate-attr": Unresolved(
-        finding="F-23",
+        finding="tst-duplicate-attr: class unresolved, reported and not reclassified",
         current_class=_DEFECT,
         why_no_citation=(
             "the same attrType appears more than once. THIS CODE IS _DEFECT "
@@ -619,7 +619,7 @@ if any(cit.frm != "REFUSAL_CITATIONS" for cit in _dispatch.values()):
 if WAIVED != ("tst-duplicate-attr",):                        # pragma: no cover
     raise RuntimeError(
         "the published waiver list has changed. Every Unresolved citation is a "
-        "code whose class nobody can justify; it is reported by finding number "
+        "code whose class nobody can justify; it is reported by name "
         f"and never grown quietly. Now: {WAIVED}")
 
 if set(CAUSE_CITATIONS) != set(CAUSES):                      # pragma: no cover
@@ -749,7 +749,7 @@ def make_verifier(*, limits: der.Limits):
                      else "rfc3161-token-malformed")
             return refuse(cause, exc.code, f"detail: {exc.detail}")
 
-        # (1) ERR-P3-004, RECOMPUTED. `attested_digest` is what the caller
+        # (1) the specification, RECOMPUTED. `attested_digest` is what the caller
         # derived from the checkpoint statement; the token's own imprint is
         # compared TO it and never taken FROM it.
         imprint = parsed.tst_info.message_imprint.hashed_message
@@ -782,7 +782,7 @@ def make_verifier(*, limits: der.Limits):
         # algorithm, so this line could call Ed25519 unconditionally and be
         # right. It now admits four, and calling Ed25519 over an RSA signature
         # would report `does-not-verify` for a check never attempted — which is
-        # `ERR-P3-008`'s distinction inverted inside one function.
+        # the specification's distinction inverted inside one function.
         # ⚠⚠ **A THREE-KIND MATRIX AT LANDING B.** Every off-diagonal
         # cell of ed25519 × rsa × ec refuses and is never attempted: a kind
         # mismatch is the operator's provisioning and says nothing whatever

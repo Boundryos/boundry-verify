@@ -1,4 +1,4 @@
-"""The verdict ladder — CP-008, ERR-CP-001/002 and ERR-P3-008, built in structurally.
+"""The verdict ladder — CP-008, ERR-CP-001/002 and the specification, built in structurally.
 
 *"The verdict ladder is where a mistake becomes a false public claim."*
 This module is written so that over-claiming is **hard to express**, not merely
@@ -13,7 +13,7 @@ discouraged:
     not-established clause. There is no short form that drops it.
   * The four outcomes are distinct and no code path converts one into another;
     a `Report` never promotes a weaker outcome upward.
-  * Each non-ATTESTED outcome refuses, at construction, the words `ERR-P3-008`
+  * Each non-ATTESTED outcome refuses, at construction, the words the specification
     says it must never imply.
 """
 
@@ -31,10 +31,10 @@ class VerdictError(Exception):
 
 
 class Outcome:
-    """FOUR outcomes — `ERR-P3-008`, which added the one that was missing.
+    """FOUR outcomes — the specification, which added the one that was missing.
 
     T-2 had two failure outcomes for three epistemic states. That was
-    reported; `ERR-P3-008` ruled it and supplied `REFUTED`:
+    reported; the specification ruled it and supplied `REFUTED`:
 
       *"a supplied proof that fails and no proof at all are different epistemic
       states, and collapsing them either over-claims (calling absence a failure)
@@ -48,7 +48,7 @@ class Outcome:
     UNATTESTED = "UNATTESTED"
 
     #: Evidence WAS supplied and failed. **Never means forged, and never means
-    #: anyone acted in bad faith.** ERR-P3-008 is explicit that REFUTED inherits
+    #: anyone acted in bad faith.** the specification is explicit that REFUTED inherits
     #: CP-008 in full: corrupted data, the wrong key, a truncated file and a
     #: deliberate forgery all produce it, and **it distinguishes none of them.**
     REFUTED = "REFUTED"
@@ -57,7 +57,7 @@ class Outcome:
     #: **Never means who altered it, or when.**
     ALTERED = "ALTERED"
 
-    #: ⚠ ERR-P4-002 (DRAFT) — THE VERIFIER FAILED TO COMPLETE.
+    #: ⚠ the specification (DRAFT) — THE VERIFIER FAILED TO COMPLETE.
     #: The other four are claims ABOUT THE RECORD. This one is a claim about
     #: THIS INSTRUMENT, and it establishes NOTHING about the record either way.
     #:
@@ -80,17 +80,17 @@ INDETERMINATE = Outcome.INDETERMINATE
 # Enforced at construction, not by convention.
 _FALSITY_WORDS = ("forged", "forgery", "fake", "falsified", "tampered",
                   "invalid", "false", "fraudulent", "counterfeit")
-#: ERR-P3-008: REFUTED never means forged, and never imputes bad faith.
+#: the specification: REFUTED never means forged, and never imputes bad faith.
 _BAD_FAITH_WORDS = ("bad faith", "deliberate", "dishonest", "malicious",
                     "deceit", "lied", "lying")
-#: ERR-P3-008: ALTERED never says WHO altered it, or WHEN.
+#: the specification: ALTERED never says WHO altered it, or WHEN.
 _ATTRIBUTION_WORDS = ("by the operator", "the operator altered", "who altered",
                       "attacker", "intruder")
 
 #: Which word lists bind which outcome, and why. ⚠ Assembled at CALL time, not
 #: at import: a first version snapshotted the tuples into a module-level dict,
 #: so editing `_FALSITY_WORDS` changed nothing and a mutation of it read INERT.
-#: That is `M12`'s dead-knob defect a second time, in a second file — a constant
+#: That is an earlier dead-knob defect a second time, in a second file — a constant
 #: that looks like configuration but was copied once. Read the source.
 _OUTCOME_GUARDS = {
     UNATTESTED: (("_FALSITY_WORDS",),
@@ -217,7 +217,7 @@ class Report:
     __str__ = summary
 
 
-#: The one-line gloss printed under every overall result. ERR-P3-008's table,
+#: The one-line gloss printed under every overall result. the specification's table,
 #: including the "never means" column, because that column is the point.
 _MEANING = {
     INDETERMINATE: "INDETERMINATE means: THIS VERIFIER FAILED TO COMPLETE. It is a "
@@ -250,7 +250,7 @@ def receipt_verdict(*, internally_sound: bool, signature_ok: bool,
     distinguishing these.
 
     ⚠ Retained for the general case. The ladder in `chain.py` uses a narrower
-    form, because `ERR-P3-005` makes `witness_token` opaque and this verifier
+    form, because the specification makes `witness_token` opaque and this verifier
     therefore cannot establish the SECOND of the two things — see
     `receipt.unverifiable_because`.
     """

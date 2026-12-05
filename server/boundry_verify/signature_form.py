@@ -108,7 +108,7 @@ def _ed25519_canonical_v1(public_key: bytes, message: bytes,
     the clause: an array wrapper would make this a COSE signature, which is
     precisely what `BV-025` establishes these are not.*
 
-    `ERR-P3-006` names the variant: RFC 8032 section 5.1.7 verification with the
+    the specification names the variant: RFC 8032 section 5.1.7 verification with the
     cofactorless equation, which is what `ed25519.verify` implements.
     """
     return ed25519_verify(public_key, message, signature)

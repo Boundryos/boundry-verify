@@ -32,7 +32,7 @@ carry it was over-claiming by omission exactly as the clause says.*
 
 ## What changed from STOP-B
 
-**`BV-006` reshaped (`H-7`).** `checkpoint.statement` is a MAP. The verifier
+**`BV-006` reshaped.** `checkpoint.statement` is a MAP. The verifier
 **re-emits** its canonical bytes and verifies the detached COSE_Sign1 over the
 re-emission, then reads `head_construction_id`, `era`, `head_hash` and
 `ledger_ordinal` **from the map, after the signature has verified.** Same check,
@@ -57,9 +57,9 @@ not a property."*
 
 ## What an absent anchor produces, and why it is not a failure
 
-`ERR-P3-008` separates *"no evidence"* from *"evidence that failed"*. An era the
+the specification separates *"no evidence"* from *"evidence that failed"*. An era the
 directory does not carry, a witness the trust list does not anchor, and a
-`witness_kind` this verifier cannot check (`H-8`) are all the first case:
+`witness_kind` this verifier cannot check are all the first case:
 **nothing could be evaluated.** They are `UNATTESTED`, under distinct reason
 codes. `REFUTED` is reserved for a check that ran and did not pass.
 
@@ -75,7 +75,7 @@ minting one would have been minting the specification.* **A ruling decided both
 sides: `BV-020` gains a fifth fact, and a token checker returning one boolean
 cannot be conformant with `BV-028`.** The witness refusal branch in
 `_witness_rungs` is now a five-way dispatch on a closed result vocabulary, and
-`REFUTED` there means only what `ERR-P3-008` reserves it for.
+`REFUTED` there means only what the specification reserves it for.
 """
 
 from __future__ import annotations
@@ -195,12 +195,12 @@ def _verify_named_signature(report: Report, rung: str, holder: dict, message: by
 
     ## ⚠ Why an unresolvable form is `UNATTESTED` and not `REFUTED`
 
-    `ERR-P3-008` draws the line at whether a check RAN. **`REFUTED` is reserved
+    the specification draws the line at whether a check RAN. **`REFUTED` is reserved
     for evidence that was supplied and failed.** A form this verifier cannot
     resolve means **no check ran at all**: the bytes were never presented to any
     construction, so nothing about them was evaluated. *Treating "I could not
     check this" as "this did not check out" inverts the one distinction
-    `ERR-P3-008` exists to preserve* — the same reasoning
+    the specification exists to preserve* — the same reasoning
     `witness-kind-not-implemented` already carries one rung down.
 
     > **⚠ THE ADJACENT RUNG USED TO DISAGREE, AND THE DISAGREEMENT IS NOW
@@ -260,7 +260,7 @@ def _envelope_field_faults_v3(envelope: dict) -> list[str]:
     """v3's field rules, read from a bundle.
 
     ⚠ **AND ONE RULE BECOMES CHECKABLE HERE THAT IS NOT CHECKABLE FOR v1.**
-    v1 states `CEF-007` over a SENTINEL VALUE and `ERR-P3-001` forbids inferring
+    v1 states `CEF-007` over a SENTINEL VALUE and the specification forbids inferring
     genesis from the envelope alone, so the biconditional cannot be applied from
     a bundle. **v3 states it over PRESENCE and POSITION — both of which are in
     the envelope** — so a v3 envelope whose `position` is 0 while carrying a
@@ -345,7 +345,7 @@ def _envelope_field_faults_v1(envelope: dict) -> list[str]:
     one rung later as *"the inclusion proof does not place this leaf"*, which
     names the wrong thing.
 
-    > **⚠ WHAT IS DELIBERATELY NOT CHECKED HERE, AND IT IS `ERR-P3-001`.**
+    > **⚠ WHAT IS DELIBERATELY NOT CHECKED HERE, AND IT IS SPECIFIED.**
     > `envelope_form.envelope_canonical_form` requires `is_genesis` **from the
     > caller** — *"an implementation MUST NOT infer genesis from the envelope
     > form alone"* — and **a bundle carries no genesis fact** (`BV-017`). So the
@@ -730,7 +730,7 @@ def _witness_rungs(report: Report, body: dict, statement: CheckpointStatement,
                              "a finding against the record (CP-008)"))
         return
 
-    attested = witness_message(statement)          # ERR-P3-004 / ERR-P3-007
+    attested = witness_message(statement)          # the specification
     for i, raw in enumerate(receipts):
         rung = f"witness receipt[{i}]"
         try:
@@ -787,11 +787,11 @@ def _witness_rungs(report: Report, body: dict, statement: CheckpointStatement,
                                        "the bundle"),
                           extra=_ANCHOR_NEVER, detail=reason + suffix))
         elif result == NO_CHECKER:
-            # H-8, and `BV-020`'s THIRD fact. `ERR-P3-005` makes the token the
+            # and `BV-020`'s THIRD fact. the specification makes the token the
             # witness's own artefact. Absence of a checker is absence of
             # evidence, never evidence of failure -- treating "I could not check
             # this" as "this checks out" inverts the one distinction
-            # `ERR-P3-008` exists to preserve.
+            # the specification exists to preserve.
             report.add(_v(rung, UNATTESTED, extra=_ANCHOR_NEVER,
                           detail=f"witness-kind-not-implemented: {parsed.witness_kind!r} "
                                  "is anchored, and its token is opaque to this "
@@ -855,7 +855,7 @@ def _witness_rungs(report: Report, body: dict, statement: CheckpointStatement,
             # The ruling: `BV-020` gains a fifth fact, and a token checker
             # returning one boolean cannot be conformant. **The dispatch above
             # is that ruling, and this branch now catches only what
-            # `ERR-P3-008` reserves `REFUTED` for.**
+            # the specification reserves `REFUTED` for.**
             report.add(_v(rung, REFUTED,
                           extra=_ANCHOR_NEVER + (
                               "which of the possible causes applies, beyond what "

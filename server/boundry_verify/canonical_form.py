@@ -61,13 +61,13 @@ FULL_PROFILE = "full"
 #
 # The clause used to say an implementation SHOULD impose a depth limit and named
 # no value, so 64 was this implementation's own choice and explicitly "not a
-# conformance claim". That SHOULD contradicted ERR-P4-002's ruled MUST -- a crash
-# is not a verdict -- and the contradiction resolved in ERR-P4-002's favour.
+# conformance claim". That SHOULD contradicted the specification's ruled MUST -- a crash
+# is not a verdict -- and the contradiction resolved in the specification's favour.
 #
 # 64 IS NOW A CONSTANT OF THE SPECIFICATION, not a per-implementation choice.
 # The distinction is not cosmetic: while it was a choice, the kernel canonicaliser
 # had no limit at all and emitted where this side refused. A measurement caught that
-# split live at depth 65 -- ERR-P4-001 INCOHERENT, reachable from caller content.
+# split live at depth 65 -- an INCOHERENT result, reachable from caller content.
 #
 # DERIVATION (and stated because a constant without one
 # is a number somebody liked): both implementations consume 2.0 interpreter
@@ -143,7 +143,7 @@ def _emit_decimal(v: Decimal) -> str:
     split = len(D) + E                            # CF-DEC-006
     left, right = D[:split], D[split:]
     # A-14: `left` cannot be empty in this branch (split > 0), so the spec's
-    # "(or 0 if empty)" clause is unreachable. ERRATA_P3_01 accepts this as
+    # "(or 0 if empty)" clause is unreachable. the specification's errata accepts this as
     # harmless. Implemented as written anyway.
     return sign + (left if left else "0") + "." + right
 
@@ -194,7 +194,7 @@ def canonicalise(
     #   - datetime BEFORE date (A-16: the identical hazard, in the same language
     #     the spec names, which the spec does NOT warn about — datetime is a
     #     subclass of date, so a date-first test would swallow every timestamp.
-    #     ERRATA_P3_01 accepts this. OWNER: Research seat. DATE: the next
+    # the specification's errata accepts this. OWNER: the research reviewer. DATE: the next
     #     revision pack.
     #     [DISCLOSE-001 backfill: recorded as a STOP, because an earlier
     #     pack forbade touching this file; discharged here, by the pack that
@@ -272,7 +272,7 @@ def _emit_mapping(value: Mapping, *, profile: str, max_depth: int, _depth: int) 
         #
         # Earlier this emitted a duplicate key, which OUR OWN STRICT DECODER
         # REFUSES BY NAME (cbor.py: cbor-duplicate-map-key). The canonicaliser
-        # emitted bytes the verifier had to reject: ERR-P4-001 INCOHERENT,
+        # emitted bytes the verifier had to reject: an INCOHERENT result,
         # reachable from caller-supplied content.
         #
         # REFUSED, NOT REPAIRED (BV-031 limb 1). Dropping one of the pair is a

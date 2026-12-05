@@ -1,14 +1,39 @@
 """An independent Boundry verifier, written from the ratified specifications alone.
 
 The author of this package has not read the Boundry kernel, its tests,
-its conformance corpora or its golden vectors. **Standard library only,
+its conformance corpora or its golden vectors — **with ONE DECLARED EXCEPTION,
+named below, because a claim about authorship that quietly stopped being true
+of two modules would be the same defect as the "standard library only" sentence
+this module already records being burned by.**
+
+⚠⚠ **THE EXCEPTION: `chain_export.py`, `authorisation.py` AND `rule_table.py`.** Those three modules were written by
+**the author of the kernel's own rule-table evaluator** (and the `cites_verdict` content binding). For them the
+independence of this package is **import independence plus a differential vector
+set, and NOT blindness**: nothing here imports `substrate`, `compiler`, `kit` or
+`manifest` (checked by a test that walks every import at
+any depth), and the answers are compared against the kernel's own sealed records
+on a real chain. ⚠ *A re-implementation written by the author of the thing it
+re-checks is weaker evidence than a blind one, and no vector repairs that.* ⚠ For `rule_table.py` — the SECOND EVALUATOR — that limit is sharpest of all,
+and a differential test measures the agreement case by case (every v1 form,
+the decision, the reason code and the `input_digest`) rather than claiming it; it
+also measures that **every mutant of the kernel's evaluator that changes a
+verdict is caught here**. If the strong claim is wanted, these must be re-derived
+from the design specifications by an author who has not read the kernel, and
+compared against this one.
+
+**Every other rung — T-1, T-2, T-3 and the bundle ladder — is blind-authored as
+the first sentence says**, which is what the connector's tools
+rely on when it says `verify_record` is a second implementation: that path does
+not touch the three modules above.
+
+**Standard library only,
 WITH ONE DECLARED INJECTION-SEAM FALLBACK; no network; no third-party package** —
 Ed25519 is implemented from RFC 8032 §5.1.7, because the verifier must run where
 nothing can be installed.
 
 ⚠ **STANDARD LIBRARY ONLY, WITH NO DECLARED INJECTION-SEAM FALLBACK — AND THE
 RECORD OF THE ONE THERE WAS.** Two modules DID import
-`compiler.determinism.canonical` inside a function body,
+the kernel's canonical form inside a function body,
 and only when no `canonicalise` is injected — an injection seam with a default
 (whose own first version claimed too much and was refuted by
 measurement). **The permitted set lives in
@@ -24,8 +49,8 @@ import written inside a function**, which is where both real sites are.
   T-2  Ed25519 · key directory · Merkle construction · checkpoints · the chain
        and the verdict ladder
   T-3  mutation acceptance — 25/25 killed by 37 probes, all controls passing
-  +    ERRATA_P3_02 applied: the five-key receipt form, the witness signature
-       scope, and ERR-P3-008's four-outcome verdict vocabulary
+  + the specification's errata applied: the five-key receipt form, the witness signature
+       scope, and the specification's four-outcome verdict vocabulary
 
 ⚠ The checkpoint and receipt rungs are exercised against SYNTHETIC material
 only. Nothing has been witnessed and no checkpoint has ever been emitted into a
@@ -53,6 +78,17 @@ _assert_floor()
 from .canonical_form import (  # noqa: F401
     CanonicalFormError, canonicalise, canonical_bytes, content_hash,
     SEAL_PROFILE, FULL_PROFILE, has_nfc_key_collision,
+)
+from .authorisation import (  # noqa: E402,F401
+    AUTHORISED, UNAUTHORISED, UNREACHABLE, ActResult, Assessment, Reason,
+    assess_chain,
+)
+from .chain_export import (  # noqa: E402,F401
+    ExportRefused, ExportedChain, ExportedRecord, read_export, read_envelopes,
+)
+from .rule_table import (  # noqa: E402,F401
+    AGREES, DISAGREES, UNREACHABLE_INPUT, Agreement, Evaluation,
+    EvaluationUnreachable, input_digest, rule_set_hash,
 )
 from .envelope_form import (  # noqa: F401
     CanonicalEnvelopeFormError, envelope_canonical_form, envelope_canonical_bytes,

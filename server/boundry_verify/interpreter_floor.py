@@ -49,7 +49,7 @@ __all__ = ["REFUSAL_CODE", "declared_floor", "below_floor", "assert_floor"]
 from .floor import MAJOR as _MAJOR, MINOR as _MINOR, REFUSAL_CODE
 from .floor import refusal as _refusal
 
-#: `(major, minor)`, read at call time (`K-3`: import is definitions only).
+#: `(major, minor)`, read at call time.
 def declared_floor():
     return (_MAJOR, _MINOR)
 

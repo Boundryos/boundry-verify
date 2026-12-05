@@ -7,7 +7,7 @@ written from the specification and the v2 form's stated rules, and
 `agreement_sweep` is what holds it to the other road.
 
 ⚠ **GENESIS IS EXPRESSED BY OMISSION HERE, NOT BY A SENTINEL.** v1 carries
-`prev_envelope_hash` always, with `""` for genesis, and `ERR-P3-001` ruled that
+`prev_envelope_hash` always, with `""` for genesis, and the specification ruled that
 a verifier holding one v1 envelope cannot infer genesis from it — the value
 would be testing itself. **v2 changed the representation and v3 inherits it**:
 the key is ABSENT at genesis, so absence is unambiguous and `is_genesis` is not
@@ -32,7 +32,7 @@ from .canonical_form import canonical_bytes
 # forbids, for exactly v1's reason. A first draft re-declared them and the
 # governance sweep caught it as an undeclared equal-digest pair — correctly:
 # two copies of one rule are one rule and two places for it to stop working
-# (`K-6b`). ⚠ This is an import WITHIN one road, which the two-roads rule does
+# ⚠ This is an import WITHIN one road, which the two-roads rule does
 # not touch: what it forbids is `boundry_verify` reading the SUBSTRATE.
 from .envelope_form import FORBIDDEN_PREV_HASHES
 

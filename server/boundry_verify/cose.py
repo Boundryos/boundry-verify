@@ -1,12 +1,12 @@
 """COSE_Sign1 verification — STOP-B.
 
-**Built from RFC 9052 and `ERR-P3-006` alone.**
+**Built from RFC 9052 and the specification alone.**
 The kernel repository has not been read.
 
 `BV-005` and `BV-006` put a `cose_sign1` byte string beside the bytes it signs,
 for both the record and the checkpoint statement. Nothing in the programme
 corpus specifies the COSE profile beyond *"COSE_Sign1"* and *"Ed25519 per
-`ERR-P3-006`"*, so the decisions this module had to take are named in
+the specification"*, so the decisions this module had to take are named in
 `REFUSALS` and argued in the docstrings rather than buried.
 
 ## ⚠ The payload is DETACHED, and that is forced by `BV-008`
@@ -37,7 +37,7 @@ for its contents certainly cannot tell the verifier which algorithm to trust.**
 > its own refusal code, which is now a matter of diagnostic precision rather
 > than of leaving a ruling one line away.
 >
-> **This is the `ERR-P3-008` pattern for the second time: a judgement declared
+> **This is the specification's pattern for the second time: a judgement declared
 > as the implementer's, and correct, becomes the specification's.** *That is the
 > value of flagging one — a judgement carried silently cannot be promoted,
 > because nobody is asked.*
@@ -99,7 +99,7 @@ class Sign1:
     `protected_bytes` is kept VERBATIM and is what enters the Sig_structure.
     Re-encoding it from `protected` would make the signature depend on this
     module's encoder rather than on the signer's bytes — the same reasoning that
-    makes `ERR-P3-005` carry `witness_token` opaque.
+    makes the specification carry `witness_token` opaque.
     """
 
     protected_bytes: bytes

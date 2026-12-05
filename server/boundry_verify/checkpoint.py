@@ -194,13 +194,13 @@ def verify_checkpoint(statement: CheckpointStatement, signature: bytes,
 
 
 def witness_message(statement: CheckpointStatement) -> bytes:
-    """`ERR-P3-004`: **a witness attests to SHA-256 over the checkpoint
+    """the specification: **a witness attests to SHA-256 over the checkpoint
     statement's canonical bytes.** That digest, and nothing else, is the value
     presented to a timestamp authority or committed to a transparency log — and
     it closes the gap where §8 step 6 said "verify the receipt" without saying
     over what.
 
-    `ERR-P3-007` — RULED: the attested value is the **raw 32
+    the specification — RULED: the attested value is the **raw 32
     bytes** of the SHA-256, never its 64-character hexadecimal text. Hex appears
     only where a value is carried inside a canonical-form document
     (`attested_digest`); what a verifier checks a signature over is the binary

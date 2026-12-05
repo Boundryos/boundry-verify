@@ -1,6 +1,6 @@
 """The witness trust list — STOP-C, and `D5-e` in full.
 
-**Built from the verification-bundle specification (as amended), `ERRATA_P3_02`
+**Built from the verification-bundle specification (as amended), the specification's errata
 and the checkpoints-and-receipts specification alone.** The kernel repository has not
 been read.
 
@@ -42,7 +42,7 @@ edit away from registering it.*
 
 ## ⚠ The token is opaque, so `ATTESTED` needs more than an anchor
 
-`ERR-P3-005` carries `witness_token` **"verbatim and deliberately opaque to
+the specification carries `witness_token` **"verbatim and deliberately opaque to
 Boundry"** — a DER `TimeStampToken`, a Rekor entry. **So section 12 step 7,
 *"verify each receipt under an anchored witness key"*, is NOT executable for
 either named `witness_kind` without implementing that witness's own format**,
@@ -54,7 +54,7 @@ built-in kinds** — this pack implements the anchoring and the dispatch, not an
 witness's wire format. An anchored receipt whose kind has no checker is
 `UNATTESTED` under its own reason code, **never `ATTESTED`**, because *a
 verifier that treats "I could not check this" as "this checks out" has inverted
-the one distinction `ERR-P3-008` exists to preserve.*
+the one distinction the specification exists to preserve.*
 """
 
 from __future__ import annotations
@@ -85,7 +85,7 @@ __all__ = ["consistency_over_stream", "CONSISTENCY_VERIFIED",
 
 #: Reason codes for a witness rung that did not reach `ATTESTED`. `BV-010`
 #: requires "no receipt" and "a receipt whose witness this verifier does not
-#: anchor" to be distinguishable; `H-8` adds a third that is neither.
+#: anchor" to be distinguishable; this verifier adds a third that is neither.
 #:
 #: **⚠ TWO, and they are not the same kind of addition.**
 #: `witness-checker-cannot-evaluate` is this verifier's spelling of `BV-020`'s
@@ -128,7 +128,7 @@ TOKEN_VERIFIED = "token-verified"
 
 #: *The token is wrong.* Evidence was supplied and it failed — an imprint over
 #: another digest, a signature that does not verify, an algorithm pairing the
-#: standard forbids. **`ERR-P3-008`: this is `REFUTED`.**
+#: standard forbids. **the specification: this is `REFUTED`.**
 TOKEN_REFUSED_TOKEN_DEFECT = "token-refused-token-defect"
 
 #: *We are short.* The checker executed and holds no implementation for
@@ -170,7 +170,7 @@ SPECIFICATION_FINDING = (
 )
 
 #: A checker for one `witness_kind`. Given the anchored key material, its
-#: declared format, the opaque token bytes and the digest `ERR-P3-004` says the
+#: declared format, the opaque token bytes and the digest the specification says the
 #: witness attested to, it returns whether the token verifies. **Provisioned by
 #: the verifier's operator; this pack ships none.**
 #:
@@ -279,7 +279,7 @@ class Anchor:
     #: ⚠ `WIT-001` v2's observation grade — `submission` | `observation`.
     #:
     #: CARRIED HERE AND NOT ON THE RECEIPT, and the reason is the same one
-    #: given for custody: `ERR-P3-005`'s five entries are CLOSED, and a
+    #: given for custody: the specification's five entries are CLOSED, and a
     #: grade is a property of the WITNESSING ARRANGEMENT — how this witness gets
     #: its checkpoints — not of an individual observation. Two receipts from one
     #: witness cannot disagree about it.
@@ -368,7 +368,7 @@ def continuity_report(stream) -> dict:
 
     **So a gap is not evidence of withholding, and an instrument that reported it
     as such would manufacture accusations out of ordinary operation** —
-    `ERR-P3-008`'s own warning that a verdict of `ALTERED` is an accusation,
+    the specification's own warning that a verdict of `ALTERED` is an accusation,
     one layer up.
 
     What a stream CAN tell a reader, and what this returns:
@@ -653,7 +653,7 @@ class WitnessTrustList:
     legitimate, explicit state — a verifier that anchors nobody — and it is not
     the same as no trust list at all, which is a verifier that was never
     provisioned. The two produce different reason codes because they are
-    different facts about the VERIFIER, and `ERR-P3-008`'s whole discipline is
+    different facts about the VERIFIER, and the specification's whole discipline is
     that the reason a check did not pass is part of the answer.
     """
 
@@ -782,7 +782,7 @@ def verify_token(anchor: Anchor, *, witness_kind: str, token: bytes,
     """
     checker = token_verifiers.get(witness_kind)
     if checker is None:
-        # H-8. ERR-P3-005 makes the token the witness's own artefact; checking
+        # the specification makes the token the witness's own artefact; checking
         # it means implementing that witness's format. Absence of a checker is
         # absence of evidence, never evidence of failure.
         #
@@ -795,7 +795,7 @@ def verify_token(anchor: Anchor, *, witness_kind: str, token: bytes,
         return TOKEN_VERIFIED, _with_findings("witness-anchored-and-verified",
                                               findings)
     if outcome == TOKEN_REFUSED_TOKEN_DEFECT:
-        # ERR-P3-008: evidence supplied, and it failed.
+        # the specification: evidence supplied, and it failed.
         return outcome, _with_findings("witness-token-does-not-verify", findings)
     if outcome == TOKEN_REFUSED_CHECKER_SHORT:
         # BV-020's FIFTH FACT. The witness is anchored, a checker for its kind

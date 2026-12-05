@@ -77,7 +77,7 @@ STAGE = 1
 #: (`GEN2_RULINGS` G2.12).
 CONNECTOR_NAME = "boundry-verify"
 CONNECTOR_DISPLAY_NAME = "Boundry Verify"
-CONNECTOR_VERSION = f"0.3.2-stage{STAGE}"
+CONNECTOR_VERSION = f"0.4.0-stage{STAGE}"
 
 #: The registered tool surface, closed — **SEVEN tools**: the five of Stage 1, and the evaluation
 #: kit's two ("at most two new tools, both read-only").

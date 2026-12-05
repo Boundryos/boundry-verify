@@ -40,7 +40,7 @@ CURRENT, RETIRED, COMPROMISED = "current", "retired", "compromised"
 # > ***THE VALIDATION A READER TRUSTS IS THE VALIDATION THAT RUNS FIRST. EVERY
 # > CHECK BELOW A BARE SUBSCRIPT IS A CHECK ON INPUT THAT ALREADY GOT THROUGH.***
 #
-# `ERR-P4-002`: an implementation that cannot answer SAYS SO.
+# the specification: an implementation that cannot answer SAYS SO.
 
 #: The fields the specification's table requires of every
 #: entry. `valid_until` is NOT among them — §2 reads *"absent while the era is
@@ -122,7 +122,7 @@ def parse_public_key(pem: str, *, allow_legacy: bool = False) -> bytes:
     "PEM-encoded" and says nothing more. PEM is a container, not a key format —
     the body could be an RFC 8410 SubjectPublicKeyInfo, a bare 32-byte key, or
     something else, and a verifier that guesses wrong fails on every signature.
-    `ERRATA_P3_02` accepted the finding and deferred the fix. ⚠ THE DEFERRAL IS
+    the specification's errata accepted the finding and deferred the fix. ⚠ THE DEFERRAL IS
     SPENT AND THIS SENTENCE OUTLIVED IT: the fix was made and the
     encoding is declared at `KD-011`
     with `KD-010`.
@@ -319,7 +319,7 @@ class EraKey:
         # except that it reads as protection.*
         if self.algorithm != "ed25519":
             # CP-003's discipline applied to algorithms: never assume, never
-            # fall back to the one you happen to implement. And per ERR-P3-006,
+            # fall back to the one you happen to implement. And per the specification,
             # "ed25519" here means RFC 8032 §5.1.7 cofactorless specifically.
             raise KeyDirectoryError(
                 f"era {self.era!r}: unsupported algorithm {self.algorithm!r}; "
@@ -398,7 +398,7 @@ class EraKey:
 class KeyDirectory:
     """A mapping from era identifier to entry (§2).
 
-    RULED by `ERRATA_P3_02`: on a two-copy disagreement the
+    RULED by the specification's errata: on a two-copy disagreement the
     verifier **MUST REFUSE**, per the refusal-over-guessing discipline — *"a
     verifier that picks a copy has chosen which authority to trust."*
     `cross_check` reports; `assert_agrees` refuses. The T-2 behaviour (report,
@@ -435,11 +435,18 @@ class KeyDirectory:
 
         from .ed25519 import verify as ed25519_verify
 
+        #: ⚠⚠ **A NON-GENESIS ERA WITHOUT A SUCCESSION IS REFUSED HERE, NOT ON
+        #: REQUEST.** Formerly an absent block was skipped and `require_succession` was the only refusal, and no
+        #: production road called it (a review found a hand-built era-2 with no succession read exactly like a
+        #: real rotation). The genesis era is the one whose window starts first; every other era must chain to it.
+        genesis = min(self.eras.values(), key=lambda k: k.valid_from).era if self.eras else None
         for era in sorted(self.eras):
             key = self.eras[era]
             succ = key.succession
             if succ is None:
-                continue          # KD-009-ABSENT is raised by require_succession
+                if era != genesis:
+                    self.require_succession(era)
+                continue
             prev = self.eras.get(succ.predecessor_era)
             if prev is None:
                 raise KeyDirectoryError(
@@ -459,6 +466,13 @@ class KeyDirectory:
                         f"era {era!r}: KD-009-BINDING: statement {field}="
                         f"{st.get(field)!r} does not name {what} ({expected!r}). "
                         "The covered material is about another succession")
+            #: ⚠⚠ A successor whose key IS its predecessor's chains nothing — an old
+            #: record would verify under "the new key". Refused before any digest or signature is read.
+            if key.public_key == prev.public_key or \
+                    st.get("successor_verifying_key_sha256") == st.get("predecessor_verifying_key_sha256"):
+                raise KeyDirectoryError(
+                    f"era {era!r}: KD-009-SAME-KEY: the successor's verifying key is its predecessor's. A rotation "
+                    "that keeps the key separates nothing: every record of the old era would verify under the new one")
             for field, holder in (("successor_verifying_key_sha256", key),
                                   ("predecessor_verifying_key_sha256", prev)):
                 digest = hashlib.sha256(holder.public_key).hexdigest()

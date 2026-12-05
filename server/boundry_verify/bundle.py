@@ -22,7 +22,7 @@ the acceptance criterion rather than the hygiene.
 
 ## What changed, from findings this module produced
 
-**`BV-006` reshaped (`H-7`): `checkpoint.statement` is a MAP, not bytes.** The
+**`BV-006` reshaped: `checkpoint.statement` is a MAP, not bytes.** The
 canonical form is an EMISSION form and is not injective, so *"read
 `head_construction_id` out of the verified statement"* asked for an inverse that
 does not exist. **`BV-015` generalises it — READ-OR-HASH: an object whose fields
@@ -30,7 +30,7 @@ a verifier must READ is carried as a map and re-emitted; an object it only
 HASHES is carried as bytes.** `canonical_read.py`, written to work around the
 old shape, is deleted.
 
-**`BV-008` narrowed (`H-6`): restatement is prohibited in the container OUTSIDE
+**`BV-008` narrowed: restatement is prohibited in the container OUTSIDE
 any commitment.** A value inside an object that is itself committed — by
 signature, or by inclusion proof to a signed head — is not a restatement. **So
 the restatement check runs at the container level and does NOT descend into
@@ -40,7 +40,7 @@ old rule forbade `record.envelope.payload_hash`, which `CEF-001` requires.
 ## What changed from STOP-A, and why the file was rewritten rather than patched
 
 STOP-A read the bundle as a **map** with a `bundle_encoding_id` key, because
-that is what the order described. **`H-2` reported that such a key
+that is what the first description said. **It was then reported that such a key
 cannot be positionally first under deterministic CBOR**, and `BV-002` answers it
 by changing the shape: **the bundle is a two-item array `[encoding_id, body]`**,
 so item 0 is first by construction and a reader cannot reach the body without
@@ -103,12 +103,16 @@ BUNDLE_VERSION = 1
 #: both;** what a version numbers here is the closed sub-map of §5.
 BUNDLE_VERSION_V2 = 2
 
+#: ⚠ The version whose `record.envelope` is the v4 form — the sealed token. `BV-007`: a new
+#: envelope key set is a new version with a new identifier.
+BUNDLE_VERSION_V3 = 3
+
 #: ⚠ **BOTH, AND THE OLD ONE IS NEVER DROPPED**. *Every
 #: `bundle_version: 1` bundle stays verifiable forever* — a verifier that
 #: retired a version would turn evidence somebody already holds into bytes
 #: nobody can read, which is the one thing an offline verifier exists to
 #: prevent. `INTEROP/` is frozen and its bundles stay exactly what they are.
-RECOGNISED_BUNDLE_VERSIONS = frozenset({BUNDLE_VERSION, BUNDLE_VERSION_V2})
+RECOGNISED_BUNDLE_VERSIONS = frozenset({BUNDLE_VERSION, BUNDLE_VERSION_V2, BUNDLE_VERSION_V3})
 
 #: `BV-005`'s identifier. ⚠ **This is NOT a default.** `BV-004` makes the
 #: recognised set a provisioned verifier input with no default, so this constant
@@ -130,12 +134,16 @@ THIS_VERSION_ENCODING_ID = "bundle-cbor-det-cf1"
 #: under-named, and *canonical form 2* is the other reading.
 BUNDLE_V2_ENCODING_ID = "bundle-cbor-det-cf1-v2"
 
+#: `bundle_version: 3`'s identifier. Provisioned or refused, as the other two.
+BUNDLE_V3_ENCODING_ID = "bundle-cbor-det-cf1-v3"
+
 #: ⚠ **ONE VERSION, ONE IDENTIFIER.** `BV-003` step 3 reads item 0 and step 4
 #: reads the body; a bundle naming one form in each has told a reader two
 #: things, and only one of them is checked by the step that reads it.
 ENCODING_ID_BY_BUNDLE_VERSION = {
     BUNDLE_VERSION: THIS_VERSION_ENCODING_ID,
     BUNDLE_VERSION_V2: BUNDLE_V2_ENCODING_ID,
+    BUNDLE_VERSION_V3: BUNDLE_V3_ENCODING_ID,
 }
 
 #: `BV-007`. The set is CLOSED; an unknown key is a refusal.
@@ -153,7 +161,7 @@ BODY_OPTIONAL = ("key_directory_hint", "json_view", "prior_checkpoint",
 #: ⚠ **Checked at the container level ONLY.** `checkpoint.statement` legitimately
 #: carries all five of these names: it is committed by its own signature, so
 #: they are the same commitment one level in, not a restatement. Descending into
-#: it would refuse a conforming bundle — which is `H-6` in reverse, and is why
+#: it would refuse a conforming bundle — which would be the opposite mistake, and is why
 #: `_check_map` is called with `restatement=False` there.
 RESTATED_VALUE_KEYS = ("era", "head_construction_id", "head_hash",
                        "ledger_ordinal", "tree_size")
@@ -374,7 +382,7 @@ def parse(data: bytes, *, recognised_encodings: frozenset[str],
     1. **decode** under the strict profile — `cbor.BUNDLE`, which is `BV-005`'s
        table in full;
     2. **re-encode and compare byte-for-byte** — refused here, *before the
-       bundle's own claim about its encoding is consulted*. `H-2` reported this
+       bundle's own claim about its encoding is consulted*. reported this
        inversion, and it was ratified as **stricter, not weaker**: the
        round-trip is a property of the bytes and needs no permission from the
        document to be checked;

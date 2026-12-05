@@ -5,7 +5,7 @@ and the source was not: `boundry_verify` is the INDEPENDENT verifier — the hal
 of this package a third party is meant to be able to take on its own — and a
 verifier that cannot start without the connector's packaging file is not
 independent. It was measured: `VERIFIER/` copied alone refused every selftest,
-and the seat's own harness had to be given connector files to work around it.
+and the verifier's own harness had to be given connector files to work around it.
 
 > ***AN ARTEFACT THAT NEEDS ANOTHER ARTEFACT'S PAPERWORK TO START IS NOT THE
 > INDEPENDENT ONE.***

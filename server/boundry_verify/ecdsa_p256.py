@@ -23,7 +23,7 @@ arithmetic — `G` on the curve, `n·G` the identity, `p` and `n` prime by
 Miller-Rabin with stated witnesses. Landing A shipped a one-byte transcription
 error in a table nobody could check; that is why.
 
-⚠ **K-3.** Import is definitions only: no I/O, no clock, no network.
+⚠ Import is definitions only: no I/O, no clock, no network.
 """
 
 from __future__ import annotations

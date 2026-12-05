@@ -115,7 +115,7 @@ class Tag:
 
 
 #: The largest argument a CBOR head can carry, and therefore the boundary
-#: `BV-026`'s `K-2` draws: *"a value that fits a head integer MUST NOT be
+#: `BV-026` draws: *"a value that fits a head integer MUST NOT be
 #: emitted as a bignum."*
 HEAD_INT_MAX = 0xFFFFFFFFFFFFFFFF
 
@@ -136,9 +136,9 @@ class Profile:
     name: str
     #: `BV-005`: map keys are text strings only.
     text_keys_only: bool
-    #: `BV-026` `K-1`: text IS NFC-normalised at the CBOR layer.
+    #: `BV-026`: text IS NFC-normalised at the CBOR layer.
     require_nfc_text: bool
-    #: `BV-005`/`BV-026` `K-2`: tags none, except 2 and 3 for bignums.
+    #: `BV-005`/`BV-026`: tags none, except 2 and 3 for bignums.
     #: `None` means the profile places no restriction on tag numbers.
     permitted_tags: frozenset | None
     #: Whether tags 2 and 3 are DECODED as integers rather than carried as
@@ -215,9 +215,9 @@ def _argument(data: bytes, offset: int) -> tuple[int, int]:
 
 
 def _decode_bignum(number: int, inner: object, start: int) -> int:
-    """`BV-026` `K-2`. Tags 2 and 3, RFC 8949 section 3.4.3, MINIMALLY encoded.
+    """`BV-026`. Tags 2 and 3, RFC 8949 section 3.4.3, MINIMALLY encoded.
 
-    **`K-2` admits these two tags and requires minimal encoding in one breath:**
+    **The profile admits these two tags and requires minimal encoding in one breath:**
     *"a value that fits a head integer MUST NOT be emitted as a bignum."* A
     profile that accepted a non-minimal bignum would hold two encodings for one
     integer, which is `BV-006`'s defect inside a number.
@@ -271,7 +271,7 @@ def _decode_at(data: bytes, offset: int, profile: "Profile") -> tuple[object, in
         except UnicodeDecodeError as exc:
             raise CborError("cbor-invalid-utf8", str(exc), offset) from None
         if profile.require_nfc_text and unicodedata.normalize("NFC", text) != text:
-            # BV-026 K-1: text IS NFC-normalised at the CBOR layer. The
+            # BV-026: text IS NFC-normalised at the CBOR layer. The
             # narrowing table listed exclusions and not inclusions, "and that is
             # why it read as silent".
             #
@@ -440,7 +440,7 @@ def encode(value: object) -> bytes:
     if isinstance(value, float):
         raise CborError("cbor-float-refused", "floats are refused by this profile")
     if isinstance(value, int):
-        # BV-026 K-2, the encoding half. A head integer is emitted as a head
+        # BV-026, the encoding half. A head integer is emitted as a head
         # integer; only a value that does NOT fit one becomes a bignum, which is
         # exactly the minimality `_decode_bignum` enforces on the way in. The
         # two halves must agree or `assert_round_trip` reports a difference the

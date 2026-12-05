@@ -42,7 +42,7 @@ def sealed_plan_body(plan: Mapping[str, Any], *, warn: list[str] | None = None) 
     CF-SEAL-002: the signature covers exactly these same bytes. There are not
     two serialisations.
 
-    **RULED by `ERR-P3-003`:** `None` is **PRESENT** and emits as
+    **RULED by the specification:** `None` is **PRESENT** and emits as
     `null`, **except where a prune rule names that key**, in which case it is
     ABSENT and omitted entirely. *"Absence is produced only by an explicit prune
     rule; it is never inferred from a value"* — **pruning is a property of the

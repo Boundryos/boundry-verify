@@ -1,6 +1,6 @@
 Why it exists: Boundry takes execution out of the model's hands. The Boundry Substrate decides whether a request may run, executes it deterministically, and signs a record of both; this connector checks those records on your machine. Overview: https://verify.boundry.tech/
 
-> **This repository is the Boundry Verify plugin (Cowork and Claude Code) and holds its source.** For Claude Desktop's ordinary chat, or to read your own folders, download `boundry-verify-0.3.2.mcpb` from [Releases](https://github.com/Boundryos/boundry-verify/releases) and open it with Claude Desktop; the `.mcpb` holds the same server. Documentation: https://verify.boundry.tech/ · Privacy: https://verify.boundry.tech/privacy/ · Contact: verify@boundry.tech
+> **This repository is the Boundry Verify plugin (Cowork and Claude Code) and holds its source.** For Claude Desktop's ordinary chat, or to read your own folders, download `boundry-verify-0.4.0.mcpb` from [Releases](https://github.com/Boundryos/boundry-verify/releases) and open it with Claude Desktop; the `.mcpb` holds the same server. Documentation: https://verify.boundry.tech/ · Privacy: https://verify.boundry.tech/privacy/ · Contact: verify@boundry.tech
 
 # Boundry Verify — a local, read-only connector over sealed records
 
@@ -8,7 +8,7 @@ Why it exists: Boundry takes execution out of the model's hands. The Boundry Sub
 
 1. **Have Python 3.12 or newer** (see below: the Python that ships with macOS is older, and the
    package refuses under it).
-2. **Download `boundry-verify-0.3.2.mcpb`** from Releases and double-click it. Claude Desktop
+2. **Download `boundry-verify-0.4.0.mcpb`** from Releases and double-click it. Claude Desktop
    opens the install screen.
 3. **Leave "Folders the connector may read" EMPTY.** Empty means the two packaged synthetic
    folders, `kit` (the evaluation kit) and `demo` (the demonstration records), and nothing else.
@@ -28,7 +28,7 @@ Why it exists: Boundry takes execution out of the model's hands. The Boundry Sub
 
 If `kit` or `demo` is refused with `corpus-root-not-declared` while the field is empty, the
 extension installed is 0.3.0, which read an empty field as a declared folder. Remove it and
-install 0.3.2.
+install 0.4.0.
 *Held by:* `an_UNFILLED_host_placeholder_means_the_packaged_roots`,
 `whitespace_only_roots_mean_the_packaged_roots`,
 `a_placeholder_beside_a_real_root_is_ignored_and_the_real_root_REPLACES_the_packaged_ones` and
@@ -151,6 +151,42 @@ lock a flag opens.
 `the_tool_surface_is_exactly_seven_and_they_are_the_declared_seven`,
 `no_tool_name_carries_a_write_shaped_verb` and, over a real pipe,
 `the_sixth_name_is_absent_over_the_wire_too`.
+
+## Checking a chain export yourself (the library, new in 0.4.0)
+
+The `boundry_verify` package can also be used from Python, standard library only. It reads a kernel chain export and,
+from the record alone:
+
+- re-checks whether each act was authorised: a PERMIT verdict before the act, the rule set current at the verdict and
+  at the effect, and the grant chain behind the invoker;
+- re-derives each sealed verdict for the version 1 rule-table forms and reports whether the record's own verdict
+  agrees;
+- answers UNREACHABLE when an input it needs is missing, never "disagrees".
+
+```python
+from boundry_verify import read_export, assess_chain
+from boundry_verify.authorisation import reevaluate_chain
+
+# export_document: the chain export (JSON); key_directory: the deployment's published key directory;
+# bodies: {sha256 hex: bytes} from the export; boundary: the approval identity boundary published with it.
+chain = read_export(export_document, directory=key_directory)        # every record's signature checked
+for a in reevaluate_chain(chain, bodies=bodies, approval_identity_boundary=boundary):
+    print(a.verdict_hash, a.outcome)               # AGREES, DISAGREES or UNREACHABLE-INPUT
+for act in assess_chain(chain, bodies=bodies, approval_identity_boundary=boundary).results:
+    print(act.record, act.outcome, [str(r) for r in act.reasons])   # AUTHORISED, UNAUTHORISED or UNREACHABLE
+```
+
+Without the bodies and the boundary, every verdict reads `UNREACHABLE-INPUT` and every act `UNREACHABLE`. A worked,
+runnable example is `verify_run.py` in each recorded-run bundle on the demo site.
+
+**What it does not establish.** It does not establish that an export is complete, or anything outside the record.
+A writer holding the deployment's key can write records; this checks what the records say and that they were signed
+with that key, not who held it.
+
+**Who wrote it.** The three modules that do this (`chain_export`, `authorisation`, `rule_table`) share an author with
+the kernel's own rule evaluator. They share no code with it and are held to it by differential tests against the
+kernel's sealed records; they are not a second implementation written without sight of the first. The rest of this
+package was written from the specifications without reading the kernel.
 
 ## The evaluation kit
 
@@ -319,7 +355,7 @@ from the source so a refusal added later cannot escape it; with the control
 ### One name, one version
 
 On `initialize` the server announces **`boundry-verify`**, titled **Boundry Verify**,
-version **`0.3.2-stage1`** — the same name, display name and version `manifest.json`
+version **`0.4.0-stage1`** — the same name, display name and version `manifest.json`
 carries. All three come from one declaration in `boundry_connector/__init__.py`, and
 the version is built from the package's stage, so the handshake cannot claim a stage
 it is not running. **`stage1` means this stage reads and verifies**: there is no write

@@ -1,7 +1,7 @@
 """RFC 3161 `TimeStampToken` — structure only. STOP-A.
 
 **Built from RFC 3161, RFC 5652 (CMS), RFC 5280 and RFC 8419 alone.** The kernel
-repository has not been read; **`substrate/witness/` has not been opened, not
+repository has not been read; **the kernel's witness code has not been opened, not
 glanced at, not "just to check."** *If the kernel's client and this checker
 disagree, that disagreement is the finding the separation exists to produce.*
 
@@ -41,13 +41,13 @@ measured: OpenSSL's own TSA emits `rsaEncryption`, which the set
 did not admit.* *That is a limitation of this pack, not
 a finding against the token, and the refusal says so* — because a checker that
 reported "does not verify" for a token it never attempted would invert
-`ERR-P3-008` inside a single function.
+the specification inside a single function.
 
 **4 · `signed_attrs_der` is built by substituting ONE identifier octet**, as
 RFC 5652 §5.4 requires: the `[0] IMPLICIT` tag becomes `SET OF` for signing.
 **The content octets are the signer's, verbatim.** *Re-encoding the attributes
 from parsed values would make the signature depend on this module's encoder
-rather than on the signer's bytes* — `ERR-P3-005`'s reasoning, one layer down.
+rather than on the signer's bytes* — the specification's reasoning, one layer down.
 
 **5 · ⚠ THE `SignerInfo` DIGEST ALGORITHM IS READ FROM THE TOKEN, NOT REQUIRED
 OF IT — REPAIRED.** *Until this pack the parser refused any
@@ -61,7 +61,7 @@ while requiring `id-sha256` digests ***could not verify any conforming token of
 the only kind it accepted*** — the two constraints were mutually exclusive and
 nothing in the code said so.
 
-**`messageImprint` DID NOT CHANGE and must not.** `ERR-P3-004` fixes the digest
+**`messageImprint` DID NOT CHANGE and must not.** the specification fixes the digest
 this programme ATTESTS UNDER as SHA-256; the CMS `digestAlgorithm` is what the
 SIGNATURE is computed under. ***Two different digests doing two different jobs,
 and assuming they must match is exactly the assumption this repair removes.***
@@ -166,7 +166,7 @@ ESS_SIGNING_CERTIFICATE_ATTRS = {
     ID_ATTR_SIGNING_CERTIFICATE_V2:
         "signingCertificateV2 (RFC 5035 section 3)",
 }
-#: `ERR-P3-004`'s digest, and the ONLY thing this constant governs now:
+#: the specification's digest, and the ONLY thing this constant governs now:
 #: the `messageImprint`'s `hashAlgorithm`. **It is no longer the
 #: CMS `digestAlgorithm` gate** -- see `DIGEST_ALGORITHMS`.
 ID_SHA256 = "2.16.840.1.101.3.4.2.1"
@@ -539,7 +539,7 @@ def _parse_message_imprint(element) -> MessageImprint:
     children = _seq(element, "TSTInfo.messageImprint", minimum=2, maximum=2)
     algorithm = _algorithm_id(children[0], "messageImprint.hashAlgorithm")
     if algorithm != ID_SHA256:
-        # ⚠ Named, not silently accepted. ERR-P3-004 fixes the digest this
+        # ⚠ Named, not silently accepted. the specification fixes the digest this
         # programme attests to as SHA-256; a token imprinting under another
         # algorithm is not a token about this checkpoint, and guessing which
         # would be inventing the witness's profile.
@@ -868,7 +868,7 @@ def parse_token(data: bytes, *, limits: der.Limits) -> TimeStampToken:
         #
         # *Refusing by name is the honest outcome: the alternative is a checker
         # that reports "does not verify" for a token it never attempted, which
-        # is ERR-P3-008's distinction inverted inside a single function.*
+        # is the specification's distinction inverted inside a single function.*
         raise Rfc3161Error(
             "tst-signature-algorithm-unsupported",
             f"the token is signed under {signature_algorithm}; this checker "

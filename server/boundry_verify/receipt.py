@@ -1,6 +1,6 @@
-"""Witness receipts — `ERRATA_P3_02` (`ERR-P3-004`, `ERR-P3-005`, `ERR-P3-007`).
+"""Witness receipts — the specification's errata.
 
-**Status of the governing document.** `ERRATA_P3_02` is **RATIFIED** (30 Aug
+**Status of the governing document.** The specification's errata are **RATIFIED** (30 Aug
 2026) and registered in the programme's corpus at sequence
 5. Neither the document nor that register ships with this package. What ships
 is this module, and the ratified text was re-read and checked clause by clause
@@ -31,7 +31,7 @@ __all__ = ["ReceiptError", "RECEIPT_KEYS", "RECEIPT_VERSION", "Receipt",
 
 RECEIPT_VERSION = 1
 
-# ERR-P3-005: exactly these five entries. Field set fixed and closed; a change
+# the specification: exactly these five entries. Field set fixed and closed; a change
 # is a new `receipt_version`, never an in-place amendment — the same discipline
 # as CEF-001 and CP-011.
 RECEIPT_KEYS = (
@@ -42,7 +42,7 @@ RECEIPT_KEYS = (
     "witness_token",
 )
 
-#: ERR-P3-005 names two and allows "a registered identifier". No registry is
+#: the specification names two and allows "a registered identifier". No registry is
 #: specified, so an unknown kind is CARRIED, not refused — refusing would make
 #: this verifier the registry.
 KNOWN_WITNESS_KINDS = ("rfc3161", "rekor")
@@ -97,13 +97,13 @@ class Receipt:
         return canonical_bytes(self.raw)
 
     def attests_to(self, statement: CheckpointStatement) -> bool:
-        """ERR-P3-004. Recompute the checkpoint's canonical bytes, hash them, and
+        """the specification. Recompute the checkpoint's canonical bytes, hash them, and
         check the receipt attests to THAT digest.
 
         *"A receipt attesting to any other value does not attest to this
         checkpoint, however valid it is in itself."*
 
-        ERR-P3-007: the attested value is the **raw 32 bytes** of the SHA-256.
+        the specification: the attested value is the **raw 32 bytes** of the SHA-256.
         Hex appears only here, inside the canonical-form document.
         """
         return self.attested_digest == witness_message(statement).hex()

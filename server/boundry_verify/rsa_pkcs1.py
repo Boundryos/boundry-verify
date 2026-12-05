@@ -24,7 +24,7 @@ case with the oracle's `OK` beside this module's refusal, so the difference
 between *"the mathematics failed"* and *"this pack declines"* is on the record
 rather than in a reader's head.
 
-⚠ **K-3.** Import is definitions only: no I/O, no clock, no network.
+⚠ Import is definitions only: no I/O, no clock, no network.
 """
 
 from __future__ import annotations
@@ -52,7 +52,7 @@ REFUSALS: tuple[str, ...] = (
 #: ⚠⚠ **RFC 8017 §9.2 NOTE 1**, the full `DigestInfo` DER prefix for each hash.
 #: These bytes are the one place a transcription error hides: the module still
 #: imports, still runs, and returns False for everything. **The PASS vectors are
-#: the proof, and they were produced by openssl rather than by this seat.**
+#: the proof, and they were produced by openssl rather than by this module's author.**
 DIGEST_INFO_PREFIXES: dict[str, bytes] = {
     "sha256": bytes.fromhex("3031300d060960864801650304020105000420"),
     "sha384": bytes.fromhex("3041300d060960864801650304020205000430"),

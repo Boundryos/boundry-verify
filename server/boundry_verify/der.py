@@ -1,11 +1,11 @@
 """A BOUNDED DER reader — STOP-A.
 
 **Built from X.690 and RFC 5280's DER requirements alone.** The kernel
-repository has not been read, and `substrate/witness/` above all.
+repository has not been read, and its witness code above all.
 
 ## Why this module exists before any RFC 3161 code
 
-`ERR-P3-005` carries `witness_token` verbatim and opaque. **A checker for it
+the specification carries `witness_token` verbatim and opaque. **A checker for it
 must parse attacker-supplied ASN.1 before anything about that token has been
 verified** — the signature is what parsing is a prerequisite for, not a
 protection available to it. *DER is a notoriously good place to hang a parser,
@@ -185,7 +185,7 @@ class Element:
     children: list = field(default_factory=list)
     #: The element's own complete encoding, kept because CMS signs the DER of
     #: substructures and re-encoding them here would make a signature depend on
-    #: THIS module's encoder rather than on the signer's bytes (ERR-P3-005's
+    #: THIS module's encoder rather than on the signer's bytes (the specification's
     #: reasoning, one layer down).
     raw: bytes = b""
 

@@ -4,7 +4,7 @@
 
 **Until this pack `python -m boundry_verify` failed with *"a package and cannot
 be directly executed"*, so consuming an external artefact meant calling the
-Python API and DISCOVERING ITS SIGNATURES.** At `X-05` the exporter seat did
+Python API and DISCOVERING ITS SIGNATURES.** Once the exporter's author did
 that with `inspect.signature`, `__doc__` and the public constants — and the
 authorship guardrail held only because it reached for `inspect.signature` rather
 than `inspect.getsource`.
@@ -33,7 +33,7 @@ makes a mistyped path diagnosable instead of merely refused.
 > it.*
 
 The connector already holds the other half, and holds it well:
-`CONNECTOR/boundry_connector/tools.py` shares one refusal between
+the connector's tools share one refusal between
 `get_envelope` and `explain_record` so that absence and out-of-scope cannot be
 told apart, under its own sentence — *a refusal that names what it refused
 discloses more than the tool that refused to show it.*
@@ -63,7 +63,7 @@ default** — and it says which flag is missing rather than choosing:
 
 `ATTESTED` exits **0**. **Every other outcome exits 1 — including `UNATTESTED`,
 which is not a failure of the record but an absence of evidence.** *A shell that
-treats 1 as "the record is bad" has collapsed `ERR-P3-008`'s four outcomes back
+treats 1 as "the record is bad" has collapsed the specification's four outcomes back
 into the boolean the whole vocabulary exists to prevent*, so the outcome is
 printed as a word on its own line and `--json` emits it as a field. **Read the
 word, never the code.**
@@ -248,7 +248,7 @@ def main(argv=None) -> int:
     # `KeyDirectoryError` — the shape checks, KD-011, KD-012, an unknown status,
     # a broken succession — used to travel straight out of `main` as an
     # uncaught exception, so the one command answered a malformed directory with
-    # a traceback into this package's internals. `ERR-P4-002`: an implementation
+    # a traceback into this package's internals. the specification: an implementation
     # that cannot answer SAYS SO, and a stranger is owed the same `refused:`
     # line here as everywhere else.
     try:
